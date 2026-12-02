@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        form, table {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 650px;
+        }
+
+        input, button {
+            padding: 9px;
+            margin: 5px;
+        }
+
+        table {
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #e8e8e8;
+        }
+
+        #message {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Student Management System</h1>
+
+    <h2>Add Student</h2>
+
+    <form id="studentForm">
+        <input
+            type="text"
+            id="name"
+            placeholder="Student Name"
+            required
+        >
+
+        <input
+            type="number"
+            id="mark"
+            placeholder="Marks (0-100)"
+            min="0"
+            max="100"
+            required
+        >
+
+        <button type="submit">Add Student</button>
+    </form>
+
+    <p id="message"></p>
+
+    <h2>Student Records</h2>
+
+    <button onclick="loadStudents()">Refresh Students</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Marks</th>
+                <th>Grade</th>
+            </tr>
+        </thead>
+
+        <tbody id="studentTable"></tbody>
+    </table>
+
+    <script>
+        async function loadStudents() {
+            const response = await fetch("/students");
+            const students = await response.json();
+
+            const table = document.getElementById("studentTable");
+            table.innerHTML = "";
+
+            students.forEach(student => {
+                const row = document.createElement("tr");
+
+                [
+                    student.id,
+                    student.name,
+                    student.mark,
+                    student.grade
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    row.appendChild(cell);
+                });
+
+                table.appendChild(row);
+            });
+        }
+
+        document.getElementById("studentForm")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const name = document.getElementById("name").value;
+                const mark = Number(document.getElementById("mark").value);
+
+                const response = await fetch("/students", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        mark: mark
+                    })
+                });
+
+                const result = await response.json();
+
+                document.getElementById("message").textContent =
+                    response.ok
+                        ? "Student added successfully!"
+                        : result.error;
+
+                if (response.ok) {
+                    document.getElementById("studentForm").reset();
+                    loadStudents();
+                }
+            });
+
+        loadStudents();
+    </script>
+
+</body>
+</html>
